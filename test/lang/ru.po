@@ -1,0 +1,12 @@
+msgid ""
+msgstr ""
+
+msgid "files"
+msgid_plural "files"
+msgstr[0] "{count} файл"
+msgstr[1] "{count} файла"
+msgstr[2] "{count} файлов"
+
+msgctxt "menu"
+msgid "play"
+msgstr "Играть"

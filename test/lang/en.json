@@ -1,0 +1,9 @@
+{
+  // comment
+  "menu": { "play": "Play", "options": "Options", },
+  "hello": "Hello {name}!",
+  "apples": { "one": "{count} apple", "other": "{count} apples" },
+  "score": "Score: {0:number}",
+  "linked": "@{menu.play} now",
+  "only.en": "English only"
+}

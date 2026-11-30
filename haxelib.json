@@ -1,0 +1,12 @@
+{
+	"name": "extension-language",
+	"url": "https://github.com/MultiSliceCrew/extension-language",
+	"license": "MIT",
+	"tags": ["language", "translation", "localization", "i18n", "l10n", "locale", "lime", "cross"],
+	"description": "Translations for Haxe games: locales, fallbacks, plurals, interpolation, number formatting and many file formats.",
+	"version": "1.0.0",
+	"releasenote": "First release.",
+	"classPath": "source",
+	"contributors": ["Brenninho123"],
+	"dependencies": {}
+}

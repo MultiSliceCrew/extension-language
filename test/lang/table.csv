@@ -1,0 +1,5 @@
+key,en,es,# notes
+menu.play,Play,Jugar,x
+"quote","Say ""hi""","Di ""hola""",
+items[one],{count} item,{count} objeto,
+items[other],{count} items,{count} objetos,
