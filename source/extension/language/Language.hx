@@ -533,6 +533,16 @@ class Language
 		return current.isRTL();
 	}
 
+	public static function display(text:String):String
+	{
+		return current.isRTL() ? Bidi.visual(text) : text;
+	}
+
+	public static function getDisplay(key:String, ?params:Dynamic, ?defaultText:String):String
+	{
+		return display(get(key, params, defaultText));
+	}
+
 	public static inline function name(?locale:Locale):String
 	{
 		return Languages.nameOf(locale != null ? locale : current);
