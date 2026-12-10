@@ -11,6 +11,9 @@ class Language
 	public static final onLoad:Signal<Locale> = new Signal<Locale>();
 	public static final onMissing:Signal<String> = new Signal<String>();
 
+	public static var followingSystem(default, null):Bool = false;
+	public static var systemDefault(default, null):Null<Locale> = null;
+	public static var systemProvider:Void->Array<Locale> = Locale.systemList;
 	public static var foldOutput:Bool = false;
 	public static var trackMissing:Bool = true;
 	public static var missingText:String->String = key -> key;
@@ -130,6 +133,12 @@ class Language
 
 	public static function set(locale:Locale):Bool
 	{
+		followingSystem = false;
+		return apply(locale);
+	}
+
+	static function apply(locale:Locale):Bool
+	{
 		var target:Locale = locale;
 		var resolved:Null<Locale> = resolve(locale);
 		if (resolved != null) target = resolved;
@@ -142,9 +151,87 @@ class Language
 
 	public static function useSystem(?defaultLocale:Locale):Locale
 	{
-		var best:Null<Locale> = Locale.best(Locale.systemList(), available());
-		set(best != null ? best : (defaultLocale != null ? defaultLocale : fallback));
+		followingSystem = true;
+		systemDefault = defaultLocale;
+		apply(systemMatch(defaultLocale));
 		return current;
+	}
+
+	public static function systemMatch(?defaultLocale:Locale):Locale
+	{
+		var best:Null<Locale> = Locale.best(systemProvider(), available());
+		return best != null ? best : (defaultLocale != null ? defaultLocale : fallback);
+	}
+
+	public static function refreshSystem():Bool
+	{
+		if (!followingSystem) return false;
+		return apply(systemMatch(systemDefault));
+	}
+
+	public static function formatList(items:Array<String>, ?locale:Locale, disjunction:Bool = false):String
+	{
+		if (items == null || items.length == 0) return '';
+		if (items.length == 1) return items[0];
+		var target:Locale = locale != null ? locale : current;
+		var language:String = target.language;
+		if (language == 'ja' || language == 'zh')
+		{
+			var joiner:String = disjunction ? (language == 'ja' ? 'または' : '或') : '、';
+			return disjunction ? items.slice(0, -1).join('、') + joiner + items[items.length - 1] : items.join(joiner);
+		}
+		var word:String = disjunction ? switch (language)
+		{
+			case 'pt', 'es': language == 'pt' ? 'ou' : 'o';
+			case 'fr': 'ou';
+			case 'de': 'oder';
+			case 'it': 'o';
+			case 'ru', 'uk': 'или';
+			case 'tr': 'veya';
+			case 'ar': 'أو';
+			case 'nl': 'of';
+			case 'pl': 'lub';
+			default: 'or';
+		} : switch (language)
+		{
+			case 'pt', 'it': 'e';
+			case 'es': 'y';
+			case 'fr': 'et';
+			case 'de': 'und';
+			case 'ru', 'uk': 'и';
+			case 'tr': 've';
+			case 'ar': 'و';
+			case 'nl': 'en';
+			case 'pl': 'i';
+			default: 'and';
+		};
+		var separator:String = language == 'ar' ? '، ' : ', ';
+		var head:String = items.slice(0, -1).join(separator);
+		var oxford:Bool = language == 'en' && items.length > 2;
+		if (language == 'ar') return head + ' ' + word + items[items.length - 1];
+		return head + (oxford ? ',' : '') + ' ' + word + ' ' + items[items.length - 1];
+	}
+
+	public static function ordinal(value:Int, ?locale:Locale):String
+	{
+		var target:Locale = locale != null ? locale : current;
+		var text:String = Std.string(value);
+		return switch (target.language)
+		{
+			case 'en':
+				var tens:Int = Std.int(Math.abs(value)) % 100;
+				var ones:Int = Std.int(Math.abs(value)) % 10;
+				text + (tens >= 11 && tens <= 13 ? 'th' : (ones == 1 ? 'st' : (ones == 2 ? 'nd' : (ones == 3 ? 'rd' : 'th'))));
+			case 'pt', 'it': text + 'º';
+			case 'es': text + '.º';
+			case 'fr': text + (value == 1 ? 'er' : 'e');
+			case 'de', 'tr', 'pl', 'cs', 'da', 'no', 'fi': text + '.';
+			case 'ru', 'uk': text + '-й';
+			case 'ja': text + '番目';
+			case 'zh': '第' + text;
+			case 'nl': text + 'e';
+			default: text;
+		}
 	}
 
 	public static function next(step:Int = 1):Locale

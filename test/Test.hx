@@ -120,6 +120,28 @@ class Test
 		check('embed-pt', Language.get('ui.back'), 'Voltar');
 		check('keys', extension.language.macro.Embed.keys('lang').indexOf('menu.play') >= 0, true);
 
+		Language.systemProvider = () -> [('pt-PT' : Locale)];
+		check('follow', Language.useSystem('en'), 'pt-BR');
+		check('following', Language.followingSystem, true);
+		Language.systemProvider = () -> [('de-AT' : Locale), ('en-US' : Locale)];
+		check('refresh', Language.refreshSystem(), true);
+		check('refreshed', Language.current.language, 'en');
+		Language.set('pt-BR');
+		check('manual', Language.followingSystem, false);
+		check('norefresh', Language.refreshSystem(), false);
+		Language.systemProvider = () -> [];
+		check('nomatch', Language.useSystem('pt-BR'), 'pt-BR');
+		Language.systemProvider = Locale.systemList;
+		check('list-en', Language.formatList(['A', 'B', 'C'], 'en'), 'A, B, and C');
+		check('list-pt', Language.formatList(['A', 'B', 'C'], 'pt-BR'), 'A, B e C');
+		check('list-pt-or', Language.formatList(['A', 'B'], 'pt-BR', true), 'A ou B');
+		check('list-ja', Language.formatList(['A', 'B', 'C'], 'ja'), 'A、B、C');
+		check('list-one', Language.formatList(['A'], 'en'), 'A');
+		check('ord-en', [1, 2, 3, 4, 11, 12, 13, 21, 22, 101].map(n -> Language.ordinal(n, 'en')).join(' '), '1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 101st');
+		check('ord-pt', Language.ordinal(2, 'pt-BR'), '2º');
+		check('ord-fr', Language.ordinal(1, 'fr') + Language.ordinal(2, 'fr'), '1er2e');
+		check('ord-zh', Language.ordinal(3, 'zh-CN'), '第3');
+
 		Sys.println(fails == 0 ? 'ALL ' + total + ' PASSED' : fails + ' / ' + total + ' FAILED');
 	}
 }
