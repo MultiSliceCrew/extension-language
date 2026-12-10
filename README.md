@@ -97,6 +97,8 @@ Gettext PO files are also supported, including `msgctxt` and plural forms.
 - `Language.missingList()`, `Language.untranslated(locale)` and `Language.coverage(locale)` help to find missing translations.
 - `Language.reader` and `Language.lister` can be replaced to read from mods or archives.
 - `Plural.define` and `Languages.define` add rules and names for new languages.
+- `Language.useSystem(default)` follows the device language: `Language.followingSystem` stays on until `Language.set` picks one by hand, and `Language.refreshSystem()` (call it when the app comes back to the front) switches if the device language changed. `Language.systemMatch()` tells which language the device would get, and `Language.systemProvider` can be replaced.
+- `Language.formatList(['A', 'B', 'C'])` joins words the local way ("A, B, and C", "A, B e C", "A、B、C"), with `disjunction` for "or", and `Language.ordinal(2)` gives "2nd", "2º", "2e" or "第2".
 
 ## License
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- `Language.useSystem` now keeps following the device language, `Language.refreshSystem()` updates it, `Language.followingSystem` and `Language.systemMatch()` tell the state, and `Language.systemProvider` can be swapped. `Language.set` stops following.
+- `Language.formatList` joins items with the local "and" or "or".
+- `Language.ordinal` gives local ordinal numbers.
+
 ## 1.0.0
 
 - `Language` manager with current and fallback locales, change, load and missing signals.
